@@ -15,7 +15,7 @@ script:
           auto pulse = ring->turn_on();
           pulse.set_rgb(1.0f, 0.0f, 0.0f);
           pulse.set_color_brightness(1.0f);
-          pulse.set_brightness(1.0f);
+          pulse.set_brightness(id(ld6002b_fall_ring_brightness).state / 100.0f);
           pulse.set_flash_length(500);
           pulse.perform();
       - delay: 550ms
@@ -28,15 +28,61 @@ interval:
           static bool alerted = false;
           const bool fall = id(ld6002b_possible_fall).state;
           const bool low = id(ld6002b_prolonged_low).state;
-          if (!fall && !low) {
+          if (!id(ld6002b_fall_ring_enabled).state || (!fall && !low)) {
             alerted = false;
             return;
           }
           const auto now = millis();
-          const uint32_t interval = fall ? 1200 : 3000;
+          const float seconds = fall ? id(ld6002b_fall_ring_fast_interval).state
+                                     : id(ld6002b_fall_ring_slow_interval).state;
+          const auto interval = static_cast<uint32_t>(std::lround(seconds * 1000.0f));
           if ((!alerted || now - last_pulse >= interval) &&
               !id(ld6002b_fall_red_pulse).is_running()) {
             id(ld6002b_fall_red_pulse).execute();
             last_pulse = now;
             alerted = true;
           }
+
+switch:
+  - platform: template
+    id: ld6002b_fall_ring_enabled
+    name: "Fall Alert LED Ring"
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+
+number:
+  - platform: template
+    id: ld6002b_fall_ring_brightness
+    name: "Fall Alert LED Brightness"
+    <<: &fall_led_number
+      entity_category: config
+      mode: box
+      optimistic: true
+      restore_value: true
+      update_interval: never
+    unit_of_measurement: "%"
+    min_value: 1
+    max_value: 100
+    step: 1
+    initial_value: 100
+
+  - platform: template
+    id: ld6002b_fall_ring_fast_interval
+    name: "Possible Fall LED Interval"
+    <<: *fall_led_number
+    unit_of_measurement: s
+    min_value: 0.6
+    max_value: 30
+    step: 0.1
+    initial_value: 1.2
+
+  - platform: template
+    id: ld6002b_fall_ring_slow_interval
+    name: "Prolonged Low LED Interval"
+    <<: *fall_led_number
+    unit_of_measurement: s
+    min_value: 0.6
+    max_value: 30
+    step: 0.1
+    initial_value: 3

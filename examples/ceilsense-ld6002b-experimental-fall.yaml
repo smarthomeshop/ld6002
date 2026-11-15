@@ -1,7 +1,6 @@
-# Optional bench configuration. Set the measured distance from radar to floor.
+# Optional bench configuration. Set the measured radar-to-floor height in Home Assistant.
 substitutions:
   ld6002b_fall_source: ../components
-  ld6002b_fall_mounting_height_m: "2.35"
 
 esphome:
   name: ceilsense-ld6002b-exp-fall

@@ -26,8 +26,14 @@ TARGET_SCHEMA = cv.Schema(
 
 
 def validate_geometry(config):
-    if config[CONF_LOW_HEIGHT] + 0.18 >= config[CONF_MOUNTING_HEIGHT]:
-        raise cv.Invalid("mounting_height_m must be at least 0.18 m above low_height_m")
+    height = config[CONF_MOUNTING_HEIGHT]
+    if 0 < height < 0.5:
+        raise cv.Invalid("Enter zero (unset) or a mounting height of at least 0.5 m", path=[CONF_MOUNTING_HEIGHT])
+    if height != 0 and height <= config[CONF_LOW_HEIGHT] + 0.18:
+        raise cv.Invalid("Mounting height must exceed the low threshold by more than 0.18 m", path=[CONF_MOUNTING_HEIGHT])
+    for key in (CONF_FALL_HOLD, CONF_GROUND_HOLD):
+        if not 0 < config[key].total_milliseconds <= 3600000:
+            raise cv.Invalid("Hold time must be greater than zero and at most one hour", path=[key])
     return config
 
 
@@ -40,7 +46,7 @@ CONFIG_SCHEMA = cv.All(
             cv.Required(CONF_TARGETS): cv.All(
                 cv.ensure_list(TARGET_SCHEMA), cv.Length(min=1, max=3)
             ),
-            cv.Required(CONF_MOUNTING_HEIGHT): cv.float_range(min=0.5, max=10),
+            cv.Required(CONF_MOUNTING_HEIGHT): cv.float_range(min=0, max=10),
             cv.Optional(CONF_LOW_HEIGHT, default=0.42): cv.float_range(min=0.1, max=1),
             cv.Optional(CONF_FALL_HOLD, default="5s"): cv.positive_time_period_milliseconds,
             cv.Optional(CONF_GROUND_HOLD, default="10s"): cv.positive_time_period_milliseconds,

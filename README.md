@@ -112,13 +112,14 @@ for Room Designer.
 ### Experimental fall alerts on LD6002B
 
 Add this package to a device using the native LD6002B driver in Top mode.
-Enter the measured distance from the radar to the floor in metres. Detection
-runs on the ESP even without Wi-Fi or Home Assistant.
+Open the device's **Configuration** section in Home Assistant and set
+**Fall Detection Mounting Height** to the measured distance from the radar
+to the floor in metres. It starts at zero on an unconfigured device, and
+the detector waits for a valid height. The CeilSense saves changes locally
+and uses them immediately. Detection runs on the ESP even without Wi-Fi or
+Home Assistant.
 
 ```yaml
-substitutions:
-  ld6002b_fall_mounting_height_m: "2.35"
-
 packages:
   ld6002b_fall: github://smarthomeshop/ld6002/packages/ld6002b-experimental-fall.yaml@main
 ```
@@ -130,19 +131,26 @@ unfiltered values. If you use another installation-mode select ID, set
 [complete opt-in example](examples/ceilsense-ld6002b-experimental-fall.yaml)
 for the combined configuration.
 
-- **Possible Fall (Experimental)** requires a rapid drop across multiple
-  height readings followed by at least 5 seconds low.
-- **Prolonged Low (Experimental)** requires about 10 seconds low and can
-  detect a gradual descent or someone who lies down voluntarily.
-- `ld6002b_fall_low_height_m` defaults to `0.42` metres above the floor.
-  Set `ld6002b_fall_confirmation` and `ld6002b_fall_low_confirmation` to
-  change the two hold periods.
+| Home Assistant setting | Default | What it controls |
+| --- | --- | --- |
+| Experimental Fall Detection | On | Enables both experimental alerts once the mounting height is set |
+| Fall Detection Mounting Height | 0 m | Distance from the radar to the floor |
+| Fall Detection Low Height Threshold | 0.42 m | Height at or below which a track counts as low |
+| Possible Fall Hold Time | 5 s | Time low following a rapid drop across multiple height readings |
+| Prolonged Low Hold Time | 10 s | Time low for a gradual descent or someone who lies down voluntarily |
+
+The existing `ld6002b_fall_mounting_height_m`, `ld6002b_fall_low_height_m`,
+`ld6002b_fall_confirmation`, and `ld6002b_fall_low_confirmation`
+substitutions can still supply factory defaults. Values saved by the device
+take precedence on later boots.
 
 For a red LED ring, include the optional ring package. Set
 `ld6002b_fall_ring_id` to the ID of an existing RGB light if it differs
-from `led_ring`. It flashes at full red brightness every 1.2 seconds for a
-possible fall or 3 seconds for prolonged low. An active light effect is
-stopped so the red flash is visible.
+from `led_ring`. Home Assistant exposes **Fall Alert LED Ring**,
+**Fall Alert LED Brightness**, **Possible Fall LED Interval** and
+**Prolonged Low LED Interval**. Defaults are enabled, 100% red brightness,
+1.2 seconds for a possible fall and 3 seconds for prolonged low. An active
+light effect is stopped so the red flash is visible.
 
 ```yaml
 packages:

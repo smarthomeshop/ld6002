@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Exposed and saved the experimental detection and red LED settings through
+  the ESPHome device's Home Assistant configuration entities.
 - Added optional on-device LD6002B fall and prolonged-low alerts, with a separate
   package for red RGB pulses.
 - Switched the LD6002B example to the built-in ESPHome driver (2026.8.0 or newer).

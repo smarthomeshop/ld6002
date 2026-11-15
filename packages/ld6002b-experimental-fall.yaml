@@ -8,6 +8,10 @@ substitutions:
 
 esphome:
   min_version: 2026.8.0
+  on_boot:
+    - priority: -100
+      then:
+        - script.execute: ld6002b_fall_publish_settings
 
 external_components:
   - source: ${ld6002b_fall_source}
@@ -34,3 +38,89 @@ ld6002b_fall:
   status:
     name: "Fall Detection Status (Experimental)"
     entity_category: diagnostic
+
+switch:
+  - platform: template
+    id: ld6002b_fall_enabled
+    name: "Experimental Fall Detection"
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    turn_on_action:
+      - lambda: id(ld6002b_fall_detector).set_enabled(true);
+    turn_off_action:
+      - lambda: id(ld6002b_fall_detector).set_enabled(false);
+
+script:
+  - id: ld6002b_fall_publish_settings
+    then:
+      - lambda: |-
+          const auto settings = id(ld6002b_fall_detector).settings();
+          id(ld6002b_fall_height).publish_state(settings.mounting_height_m);
+          id(ld6002b_fall_low_height).publish_state(settings.low_height_m);
+          id(ld6002b_fall_hold).publish_state(settings.fall_hold_ms / 1000.0f);
+          id(ld6002b_fall_low_hold).publish_state(settings.ground_hold_ms / 1000.0f);
+
+number:
+  - platform: template
+    id: ld6002b_fall_height
+    name: "Fall Detection Mounting Height"
+    <<: &fall_config_number
+      entity_category: config
+      mode: box
+      update_interval: never
+    unit_of_measurement: m
+    min_value: 0
+    max_value: 10
+    step: 0.01
+    set_action:
+      - lambda: |-
+          auto settings = id(ld6002b_fall_detector).settings();
+          settings.mounting_height_m = x;
+          id(ld6002b_fall_detector).set_settings(settings);
+      - script.execute: ld6002b_fall_publish_settings
+
+  - platform: template
+    id: ld6002b_fall_low_height
+    name: "Fall Detection Low Height Threshold"
+    <<: *fall_config_number
+    unit_of_measurement: m
+    min_value: 0.1
+    max_value: 1
+    step: 0.01
+    set_action:
+      - lambda: |-
+          auto settings = id(ld6002b_fall_detector).settings();
+          settings.low_height_m = x;
+          id(ld6002b_fall_detector).set_settings(settings);
+      - script.execute: ld6002b_fall_publish_settings
+
+  - platform: template
+    id: ld6002b_fall_hold
+    name: "Possible Fall Hold Time"
+    <<: *fall_config_number
+    unit_of_measurement: s
+    min_value: 0.1
+    max_value: 3600
+    step: 0.1
+    set_action:
+      - lambda: |-
+          auto settings = id(ld6002b_fall_detector).settings();
+          settings.fall_hold_ms = static_cast<uint32_t>(std::lround(x * 1000.0f));
+          id(ld6002b_fall_detector).set_settings(settings);
+      - script.execute: ld6002b_fall_publish_settings
+
+  - platform: template
+    id: ld6002b_fall_low_hold
+    name: "Prolonged Low Hold Time"
+    <<: *fall_config_number
+    unit_of_measurement: s
+    min_value: 0.1
+    max_value: 3600
+    step: 0.1
+    set_action:
+      - lambda: |-
+          auto settings = id(ld6002b_fall_detector).settings();
+          settings.ground_hold_ms = static_cast<uint32_t>(std::lround(x * 1000.0f));
+          id(ld6002b_fall_detector).set_settings(settings);
+      - script.execute: ld6002b_fall_publish_settings
