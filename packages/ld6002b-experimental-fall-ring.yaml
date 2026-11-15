@@ -1,0 +1,42 @@
+substitutions:
+  ld6002b_fall_ring_id: led_ring
+
+script:
+  - id: ld6002b_fall_red_pulse
+    mode: single
+    then:
+      - lambda: |-
+          auto *ring = id(${ld6002b_fall_ring_id});
+          if (ring->get_effect_name() != "None") {
+            auto off = ring->turn_off();
+            off.set_transition_length(0);
+            off.perform();
+          }
+          auto pulse = ring->turn_on();
+          pulse.set_rgb(1.0f, 0.0f, 0.0f);
+          pulse.set_color_brightness(1.0f);
+          pulse.set_brightness(1.0f);
+          pulse.set_flash_length(500);
+          pulse.perform();
+      - delay: 550ms
+
+interval:
+  - interval: 100ms
+    then:
+      - lambda: |-
+          static uint32_t last_pulse = 0;
+          static bool alerted = false;
+          const bool fall = id(ld6002b_possible_fall).state;
+          const bool low = id(ld6002b_prolonged_low).state;
+          if (!fall && !low) {
+            alerted = false;
+            return;
+          }
+          const auto now = millis();
+          const uint32_t interval = fall ? 1200 : 3000;
+          if ((!alerted || now - last_pulse >= interval) &&
+              !id(ld6002b_fall_red_pulse).is_running()) {
+            id(ld6002b_fall_red_pulse).execute();
+            last_pulse = now;
+            alerted = true;
+          }

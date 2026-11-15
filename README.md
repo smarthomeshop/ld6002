@@ -12,7 +12,7 @@ ESPHome configurations and components for the Hi-Link HLK-LD6002 family of
 The LD6002 and LD6002C profiles are experimental and read-only. The stock
 radars were exercised on a CeilSense Mini using separate USB test firmware.
 See the [bench notes](docs/bench-notes.md) for what was observed on hardware.
-The repository compiles all three example configurations in CI.
+CI compiles the example configurations and tests the experimental fall detector.
 
 ## LD6002 and LD6002C
 
@@ -108,6 +108,51 @@ packages:
 The final package sets the B's installation mode to `top` after startup.
 The generic mounting package describes floor projection and unit conversion
 for Room Designer.
+
+### Experimental fall alerts on LD6002B
+
+Add this package to a device using the native LD6002B driver in Top mode.
+Enter the measured distance from the radar to the floor in metres. Detection
+runs on the ESP even without Wi-Fi or Home Assistant.
+
+```yaml
+substitutions:
+  ld6002b_fall_mounting_height_m: "2.35"
+
+packages:
+  ld6002b_fall: github://smarthomeshop/ld6002/packages/ld6002b-experimental-fall.yaml@main
+```
+
+Use the target-count and XYZ sensor IDs from the
+[LD6002B example](examples/ceilsense-ld6002b.yaml). The package reads their
+unfiltered values. If you use another installation-mode select ID, set
+`ld6002b_fall_mode_id` to match. See the
+[complete opt-in example](examples/ceilsense-ld6002b-experimental-fall.yaml)
+for the combined configuration.
+
+- **Possible Fall (Experimental)** requires a rapid drop across multiple
+  height readings followed by at least 5 seconds low.
+- **Prolonged Low (Experimental)** requires about 10 seconds low and can
+  detect a gradual descent or someone who lies down voluntarily.
+- `ld6002b_fall_low_height_m` defaults to `0.42` metres above the floor.
+  Set `ld6002b_fall_confirmation` and `ld6002b_fall_low_confirmation` to
+  change the two hold periods.
+
+For a red LED ring, include the optional ring package. Set
+`ld6002b_fall_ring_id` to the ID of an existing RGB light if it differs
+from `led_ring`. It flashes at full red brightness every 1.2 seconds for a
+possible fall or 3 seconds for prolonged low. An active light effect is
+stopped so the red flash is visible.
+
+```yaml
+packages:
+  ld6002b_fall_ring: github://smarthomeshop/ld6002/packages/ld6002b-experimental-fall-ring.yaml@main
+```
+
+These alerts work with one tracked target. Loss of tracking can clear an
+alert. The radar may report a point above a person lying on the floor.
+Use these experimental alerts for testing, with a separate safety system
+where reliable fall reporting is needed.
 
 ### Upstream and license
 

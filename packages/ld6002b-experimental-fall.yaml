@@ -1,0 +1,36 @@
+substitutions:
+  ld6002b_fall_source: github://smarthomeshop/ld6002@main
+  ld6002b_fall_mounting_height_m: "0"
+  ld6002b_fall_low_height_m: "0.42"
+  ld6002b_fall_confirmation: 5s
+  ld6002b_fall_low_confirmation: 10s
+  ld6002b_fall_mode_id: ld6002b_installation_mode
+
+esphome:
+  min_version: 2026.8.0
+
+external_components:
+  - source: ${ld6002b_fall_source}
+    components: [ld6002b_fall]
+
+ld6002b_fall:
+  id: ld6002b_fall_detector
+  mounting_height_m: ${ld6002b_fall_mounting_height_m}
+  low_height_m: ${ld6002b_fall_low_height_m}
+  fall_hold: ${ld6002b_fall_confirmation}
+  ground_hold: ${ld6002b_fall_low_confirmation}
+  installation_mode: ${ld6002b_fall_mode_id}
+  target_count: ld6002b_target_count
+  targets:
+    - {x: ld6002b_target_1_x, y: ld6002b_target_1_y, z: ld6002b_target_1_z}
+    - {x: ld6002b_target_2_x, y: ld6002b_target_2_y, z: ld6002b_target_2_z}
+    - {x: ld6002b_target_3_x, y: ld6002b_target_3_y, z: ld6002b_target_3_z}
+  possible_fall:
+    id: ld6002b_possible_fall
+    name: "Possible Fall (Experimental)"
+  prolonged_low:
+    id: ld6002b_prolonged_low
+    name: "Prolonged Low (Experimental)"
+  status:
+    name: "Fall Detection Status (Experimental)"
+    entity_category: diagnostic

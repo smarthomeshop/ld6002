@@ -1,0 +1,24 @@
+# Optional bench configuration. Set the measured distance from radar to floor.
+substitutions:
+  ld6002b_fall_source: ../components
+  ld6002b_fall_mounting_height_m: "2.35"
+
+esphome:
+  name: ceilsense-ld6002b-exp-fall
+
+packages:
+  base: !include ceilsense-ld6002b.yaml
+  experimental_fall: !include ../packages/ld6002b-experimental-fall.yaml
+  fall_ring: !include ../packages/ld6002b-experimental-fall-ring.yaml
+
+# Set the pin, RGB order and number of pixels for your hardware.
+light:
+  - platform: esp32_rmt_led_strip
+    id: led_ring
+    name: "LED Ring"
+    pin: GPIO48
+    chipset: WS2812
+    channel_colors: GRB
+    num_leds: 1
+    restore_mode: ALWAYS_OFF
+    default_transition_length: 0s

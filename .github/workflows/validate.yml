@@ -7,12 +7,23 @@ on:
   workflow_dispatch:
 
 jobs:
+  fall-detector:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Test the detector
+        run: |
+          c++ -std=c++17 -Wall -Wextra -Werror -I components/ld6002b_fall tests/fall_detector.cpp -o /tmp/fall-detector
+          /tmp/fall-detector
+
   esphome-config:
     runs-on: ubuntu-latest
     strategy:
       matrix:
         include:
           - example: ceilsense-ld6002b
+            esphome_version: 2026.8.0
+          - example: ceilsense-ld6002b-experimental-fall
             esphome_version: 2026.8.0
           - example: ceilsense-mini-ld6002
             esphome_version: 2026.7.3
